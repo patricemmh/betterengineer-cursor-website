@@ -113,34 +113,24 @@ async function checkPageContent(url, checks) {
 }
 
 async function checkLandingPageScript() {
-  const bases = ['/ai-fluent-engineers', '/aimanufacturing'];
-  const names = ['landing-page.js', 'react-page.js'];
-
-  for (const base of bases) {
-    let found = false;
-    for (const name of names) {
-      const pathname = base + '/' + name;
-      const url = SITE + pathname;
-      try {
-        const res = await fetchResponse(url);
-        if (res && res.status === 200) {
-          const text = await res.text();
-          if (!text.includes('intakeWired')) {
-            fail('asset ' + pathname, 'missing intakeWired wiring');
-            return;
-          }
-          pass('asset ' + pathname);
-          found = true;
-          break;
-        }
-      } catch (e) {
-        /* try next candidate */
-      }
-    }
-    if (!found) {
-      fail('landing page script for ' + base, 'no landing-page.js or react-page.js returned 200');
+  // /ai-fluent-engineers/ and /aimanufacturing/ both load this root file.
+  // Copies of landing-page.js or react-page.js inside those folders 404
+  // after the www move, so checking them fails even when the live script is up.
+  const url = 'https://www.betterengineer.com/landing-page.js';
+  try {
+    const res = await fetchResponse(url);
+    if (!res || res.status !== 200) {
+      fail('asset /landing-page.js', res ? 'HTTP ' + res.status : 'request failed');
       return;
     }
+    const text = await res.text();
+    if (!text.includes('intakeWired')) {
+      fail('asset /landing-page.js', 'missing intakeWired wiring');
+      return;
+    }
+    pass('asset /landing-page.js');
+  } catch (e) {
+    fail('asset /landing-page.js', e.message || String(e));
   }
 }
 
